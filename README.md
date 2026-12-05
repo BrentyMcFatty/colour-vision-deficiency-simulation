@@ -7,3 +7,8 @@ They use the following formula for the M cone:
 
 [M cone](cone-spectrum-shift-formulas.png)
 
+
+# EXECUTION
+
+The program can be executed with: `python3 app.py`
+
