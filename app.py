@@ -56,7 +56,7 @@ class MainWindow(QMainWindow):
         self.percentage_value = QLabel("0%")
 
         self.slider.valueChanged.connect(self.set_percentage_value)
-        self.slider.valueChanged.connect(self.update_simulated_image)
+        self.slider.valueChanged.connect(self.update_simulated_image, Qt.ConnectionType.QueuedConnection)
 
         # Fill slider layout
         slider_full.addWidget(self.slider, 98)
