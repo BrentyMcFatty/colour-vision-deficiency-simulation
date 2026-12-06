@@ -34,15 +34,18 @@ class MainWindow(QMainWindow):
 
         widget = QWidget()
 
+        # Make file selection possible
         select_file = QPushButton("Select the file you want to simulate")
         select_file.released.connect(self.open_file_dialog)
 
+        # Add the main 2 images (original and simulated one)
         side_by_side = QHBoxLayout()
         self.image1 = QLabel()
         self.image2 = QLabel()
         side_by_side.addWidget(self.image1)
         side_by_side.addWidget(self.image2)
 
+        # Create interactable elements
         simulation_settings = QLabel("Simulation Settings")
         font = simulation_settings.font()
         font.setPointSize(20)
@@ -54,14 +57,18 @@ class MainWindow(QMainWindow):
 
         self.slider.valueChanged.connect(self.set_percentage_value)
         self.slider.valueChanged.connect(self.update_simulated_image)
-        self.slider.setSingleStep(1)
+
+        # Fill slider layout
         slider_full.addWidget(self.slider, 98)
         slider_full.addWidget(self.percentage_value, 2)
 
+        # Set slider properties
         self.slider.setMinimum(0)
         self.slider.setMaximum(100)
         self.slider.setValue(0)
+        self.slider.setSingleStep(1)
 
+        # Fill vertical layout with constructed elements
         vbox = QVBoxLayout()
         vbox.addWidget(select_file, 2)
         vbox.addLayout(side_by_side, 50)
