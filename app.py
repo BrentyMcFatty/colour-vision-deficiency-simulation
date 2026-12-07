@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QVBoxLayout,
     QSlider,
-    QPushButton,
+    QPushButton, QComboBox,
 )
 
 from qimage_conversion import simulate, ColourVisionDeficiency
@@ -50,7 +50,20 @@ class MainWindow(QMainWindow):
         font = simulation_settings.font()
         font.setPointSize(20)
         simulation_settings.setFont(font)
-        deuteranomaly_severity = QLabel("Deuteranomaly Severity")
+
+        # Colour vision deficiency type
+        cvd_type = QLabel("Colour Vision Deficiency Type")
+        choice = QComboBox()
+        choice.addItem("Protanomaly")
+        choice.addItem("Deuteranomaly")
+        choice.addItem("Tritanomaly")
+        choice.setCurrentIndex(choice.findText("Protanomaly"))
+        self.cvd_choice = ColourVisionDeficiency.protanomaly
+
+        choice.currentTextChanged.connect(self.update_cvd_choice, Qt.ConnectionType.QueuedConnection)
+
+        # Severity slider
+        severity = QLabel("Severity")
         slider_full = QHBoxLayout(self)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.percentage_value = QLabel("0%")
@@ -73,7 +86,9 @@ class MainWindow(QMainWindow):
         vbox.addWidget(select_file, 2)
         vbox.addLayout(side_by_side, 50)
         vbox.addWidget(simulation_settings, 2)
-        vbox.addWidget(deuteranomaly_severity, 2)
+        vbox.addWidget(cvd_type, 2)
+        vbox.addWidget(choice, 2)
+        vbox.addWidget(severity, 2)
         vbox.addLayout(slider_full)
 
         widget.setLayout(vbox)
@@ -108,33 +123,34 @@ class MainWindow(QMainWindow):
                     )
                 )
 
-                severity = self.slider.value() / 100
-                simulated_image = simulate(self.image, ColourVisionDeficiency.deuteranomaly, severity)
-                simulated_pixmap = QPixmap(simulated_image)
+                self.update_simulated_image()
 
-                self.image2.setPixmap(
-                    simulated_pixmap.scaled(
-                        self.image2.size(),
-                        Qt.AspectRatioMode.KeepAspectRatio,
-                        Qt.TransformationMode.SmoothTransformation
-                    )
-                )
+    def update_cvd_choice(self, cvd_choice):
+        if cvd_choice == "Protanomaly":
+            self.cvd_choice = ColourVisionDeficiency.protanomaly
+        elif cvd_choice == "Deuteranomaly":
+            self.cvd_choice = ColourVisionDeficiency.deuteranomaly
+        elif cvd_choice == "Tritanomaly":
+            self.cvd_choice = ColourVisionDeficiency.tritanomaly
+
+        self.update_simulated_image()
 
     def set_percentage_value(self, i):
         self.percentage_value.setText(f"{i}%")
 
     def update_simulated_image(self):
-        severity = self.slider.value() / 100
-        simulated_image = simulate(self.image, ColourVisionDeficiency.deuteranomaly, severity)
-        simulated_pixmap = QPixmap(simulated_image)
+        if self.image is not None:
+            severity = self.slider.value() / 100
+            simulated_image = simulate(self.image, self.cvd_choice, severity)
+            simulated_pixmap = QPixmap(simulated_image)
 
-        self.image2.setPixmap(
-            simulated_pixmap.scaled(
-                self.image2.size(),
-                Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation
+            self.image2.setPixmap(
+                simulated_pixmap.scaled(
+                    self.image2.size(),
+                    Qt.AspectRatioMode.KeepAspectRatio,
+                    Qt.TransformationMode.SmoothTransformation
+                )
             )
-        )
 
 
 if __name__ == '__main__':
